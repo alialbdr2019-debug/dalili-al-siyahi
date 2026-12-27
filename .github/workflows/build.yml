@@ -4,7 +4,7 @@ name: Build Dalili Tourism APK
 on:
   workflow_dispatch:
   push:
-    branches: [ "main", "master" ]
+    branches: ["main", "master"]
 
 permissions:
   contents: read
@@ -21,31 +21,16 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: "17"
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.9'
+          gradle-version: "8.9"
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v4
-        with:
-          packages: 'platform-tools'
-          accept-android-sdk-licenses: true
-
-      - name: Install Android SDK packages
+      - name: Extract project
         run: |
-          sdkmanager --install "platforms;android-35" "build-tools;35.0.0"
-
-      - name: Extract new project
-        run: |
-          unzip -o Dalili-Tourism-v1.3-Countries-Maps-Help.zip -d source
-
-      - name: Check project files
-        run: |
-          ls -la source
-          test -f source/Rahal-World-Tourism/app/build.gradle
+          unzip -o Dalili-Tourism-v1.4-Global-Discovery.zip -d source
 
       - name: Configure Android SDK
         run: |
@@ -60,6 +45,6 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Dalili-Tourism-v1.3-APK
+          name: Dalili-Tourism-v1.4-APK
           path: source/Rahal-World-Tourism/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
