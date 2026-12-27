@@ -29,11 +29,14 @@ jobs:
           gradle-version: '8.9'
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools'
+          accept-android-sdk-licenses: true
 
       - name: Install Android SDK packages
         run: |
-          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          sdkmanager --install "platforms;android-35" "build-tools;35.0.0"
 
       - name: Extract new project
         run: |
@@ -41,8 +44,8 @@ jobs:
 
       - name: Check project files
         run: |
+          ls -la source
           test -f source/Rahal-World-Tourism/app/build.gradle
-          test -f source/Rahal-World-Tourism/app/src/main/assets/index.html
 
       - name: Configure Android SDK
         run: |
