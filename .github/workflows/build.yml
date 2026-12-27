@@ -28,9 +28,23 @@ jobs:
         with:
           gradle-version: "8.9"
 
-      - name: Extract project
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools'
+          accept-android-sdk-licenses: true
+
+      - name: Install Android SDK packages
         run: |
-          unzip -o Dalili-Tourism-v1.4-Global-Discovery.zip -d source
+          sdkmanager --install "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Extract new project
+        run: |
+          unzip -o Dalili-Tourism-v1.5-Places-and-Religious.zip -d source
+
+      - name: Check project files
+        run: |
+          test -f source/Rahal-World-Tourism/app/build.gradle
 
       - name: Configure Android SDK
         run: |
@@ -45,6 +59,6 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Dalili-Tourism-v1.4-APK
+          name: Dalili-Tourism-v1.5-APK
           path: source/Rahal-World-Tourism/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
