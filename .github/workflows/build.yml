@@ -24,33 +24,34 @@ jobs:
           java-version: '17'
 
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools'
 
       - name: Install Android SDK 35
         run: |
+          yes | sdkmanager --licenses
           sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
-      - name: Setup Gradle 8.9
+      - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.9'
 
       - name: Extract ZIP Project
         run: |
           ZIP_FILE=$(find . -maxdepth 1 -type f -iname "*.zip" | head -n 1)
 
           if [ -z "$ZIP_FILE" ]; then
-            echo "ZIP file not found!"
+            echo "ZIP file not found"
             exit 1
           fi
 
           mkdir -p /tmp/dalili-project
           unzip -oq "$ZIP_FILE" -d /tmp/dalili-project
 
-          PROJECT_DIR=$(find /tmp/dalili-project -type f -name "settings.gradle" -printf '%h\n' | head -n 1)
+          PROJECT_DIR=$(find /tmp/dalili-project -type f -name "settings.gradle*" -printf '%h\n' | head -n 1)
 
           if [ -z "$PROJECT_DIR" ]; then
-            echo "Android project not found!"
+            echo "Android project not found"
             exit 1
           fi
 
@@ -58,7 +59,14 @@ jobs:
 
       - name: Build APK
         run: |
-          gradle -p "$PROJECT_DIR" --no-daemon clean assembleDebug
+          cd "$PROJECT_DIR"
+
+          if [ -f "./gradlew" ]; then
+            chmod +x ./gradlew
+            ./gradlew --no-daemon assembleDebug
+          else
+            gradle --no-daemon assembleDebug
+          fi
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
